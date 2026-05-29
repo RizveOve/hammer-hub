@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Link2, Copy, Eye, UserPlus, Trash2, ToggleLeft, Calendar } from 'lucide-react'
-import { projects } from '@/data/mockData'
+import { useProjects } from '@/contexts/ProjectsContext'
 import ProjectSidebar from '@/components/ProjectSidebar'
 import { ToastContainer, type ToastMessage } from '@/components/Toast'
 
@@ -21,7 +21,8 @@ const initialMembers: TeamMember[] = [
 
 export default function ShareView() {
   const { id } = useParams<{ id: string }>()
-  const project = projects.find((p) => p.id === id)
+  const { findProject } = useProjects()
+  const project = findProject(id!)
   const baseId = useId()
 
   const [linkEnabled, setLinkEnabled] = useState(true)

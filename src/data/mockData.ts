@@ -65,15 +65,46 @@ const defectColors: Record<DefectType, string> = {
 
 export { defectColors }
 
+// One drone/aerial photo per project — all 28 captures come from the same photo
+// using Unsplash focal-point cropping (fp-x / fp-y) to simulate the drone
+// flying around and capturing different sections of the same building.
+const PROJECT_PHOTO: Record<number, string> = {
+  1: 'photo-1486406146926-c627a92ad1ab', // aerial city grid — Live Oak Tower
+  2: 'photo-1558618666-fcd25c85cd64',    // glass curtain wall — Grand Hotel
+  3: 'photo-1477959858617-67f85cf4f1df', // aerial urban/structure — Riverside Bridge
+  4: 'photo-1504307651254-35680f356dfd', // high-rise exterior — Harbor View
+  5: 'photo-1570129477492-45c003edd2be', // modern office facade — Skyline Corporate
+}
+
+// Focal-point grid: simulates the drone repositioning around the building.
+// Values are (fp-x, fp-y) in [0,1] — 0=left/top, 1=right/bottom.
+const FOCAL_POINTS: Array<[number, number]> = [
+  [0.5, 0.2], [0.2, 0.2], [0.8, 0.2],   // top strip
+  [0.5, 0.5], [0.2, 0.5], [0.8, 0.5],   // mid strip
+  [0.5, 0.8], [0.2, 0.8], [0.8, 0.8],   // bottom strip
+  [0.35, 0.3], [0.65, 0.3], [0.5, 0.15],// upper details
+  [0.35, 0.7], [0.65, 0.7], [0.5, 0.85],// lower details
+  [0.15, 0.4], [0.85, 0.4], [0.15, 0.6],// side passes
+  [0.85, 0.6], [0.4, 0.35], [0.6, 0.35],// diagonal
+  [0.4, 0.65], [0.6, 0.65], [0.25, 0.25],
+  [0.75, 0.25], [0.25, 0.75], [0.75, 0.75],
+  [0.5, 0.5],                            // closing center shot
+]
+
+function droneUrl(photoId: string, fpx: number, fpy: number, w = 800, h = 600) {
+  return `https://images.unsplash.com/${photoId}?w=${w}&h=${h}&fit=crop&fp-x=${fpx}&fp-y=${fpy}&q=80`
+}
+
 function makeImages(projectSeed: number, count: number): DroneImage[] {
+  const photoId = PROJECT_PHOTO[projectSeed] ?? PROJECT_PHOTO[1]
   const sides: FacadeSide[] = ['North', 'South', 'East', 'West', 'Roof']
   return Array.from({ length: count }, (_, i) => {
-    const seed = projectSeed * 100 + i + 1
+    const [fpx, fpy] = FOCAL_POINTS[i % FOCAL_POINTS.length]
     return {
       id: `img-${projectSeed}-${i}`,
-      url: `https://picsum.photos/seed/${seed}/800/600`,
+      url: droneUrl(photoId, fpx, fpy),
       filename: `DJI_2025050115${String(i).padStart(4, '0')}_V.JPG`,
-      altitude: 25 + Math.floor(Math.random() * 80),
+      altitude: 25 + Math.floor(((projectSeed + i) * 37) % 80),
       floor: 1 + (i % 20),
       facadeSide: sides[i % sides.length],
       annotationIds: [],
@@ -141,7 +172,6 @@ function buildProject(
   name: string,
   address: string,
   status: ProjectStatus,
-  thumbSeed: number,
   projectSeed: number,
   imageCount: number,
   annotationCount: number,
@@ -150,6 +180,7 @@ function buildProject(
   inspectionDate: string,
   lastUpdated: string
 ): Project {
+  const photoId = PROJECT_PHOTO[projectSeed] ?? PROJECT_PHOTO[1]
   const images = makeImages(projectSeed, 28)
   const annotations = makeAnnotations(images, projectSeed, annotationCount)
   return {
@@ -157,7 +188,7 @@ function buildProject(
     name,
     address,
     status,
-    thumbnail: `https://picsum.photos/seed/${thumbSeed}/600/400`,
+    thumbnail: droneUrl(photoId, 0.5, 0.35, 600, 400),
     imageCount,
     annotationCount,
     defectCount,
@@ -175,7 +206,6 @@ export const projects: Project[] = [
     'Live Oak Tower',
     '421 Commerce St, Austin TX 78701',
     'Completed (Facade Scan)',
-    10,
     1,
     3009,
     25,
@@ -189,7 +219,6 @@ export const projects: Project[] = [
     'Grand Hotel Inspection',
     '900 W Olympic Blvd, Los Angeles CA 90015',
     'In Progress',
-    20,
     2,
     1244,
     12,
@@ -203,7 +232,6 @@ export const projects: Project[] = [
     'Riverside Bridge Assessment',
     'Riverside Dr & Memorial Bridge, Houston TX',
     'Processing',
-    30,
     3,
     872,
     0,
@@ -217,7 +245,6 @@ export const projects: Project[] = [
     'Harbor View Condominiums',
     '200 Harbor Blvd, San Diego CA 92101',
     'Completed (Facade Scan)',
-    40,
     4,
     2150,
     38,
@@ -231,7 +258,6 @@ export const projects: Project[] = [
     'Skyline Corporate Center',
     '1 MetroTech Center, Brooklyn NY 11201',
     'In Progress',
-    50,
     5,
     540,
     8,

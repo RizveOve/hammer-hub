@@ -1,12 +1,12 @@
 import { Link, useLocation } from 'react-router-dom'
 import {
-  LayoutDashboard,
+  Box,
+  Camera,
   ClipboardList,
   BarChart2,
   Map,
   Thermometer,
   FileText,
-  Box,
 } from 'lucide-react'
 
 interface Props {
@@ -14,13 +14,13 @@ interface Props {
 }
 
 const navItems = [
-  { icon: LayoutDashboard, label: 'Overview',    path: '' },
-  { icon: ClipboardList,   label: 'Annotations', path: '/annotations' },
-  { icon: BarChart2,       label: 'Statistics',  path: '/statistics' },
-  { icon: Box,             label: '3D Model',    path: '/model' },
-  { icon: Map,             label: 'Map View',    path: '/map' },
-  { icon: Thermometer,     label: 'Thermal',     path: '/thermal' },
-  { icon: FileText,        label: 'Reports',     path: '/report' },
+  { icon: Box,           label: 'Overview (3D)',  path: '' },
+  { icon: Camera,        label: 'Image Viewer',   path: '/images' },
+  { icon: ClipboardList, label: 'Annotations',    path: '/annotations' },
+  { icon: BarChart2,     label: 'Statistics',     path: '/statistics' },
+  { icon: Map,           label: 'Map View',       path: '/map' },
+  { icon: Thermometer,   label: 'Thermal',        path: '/thermal' },
+  { icon: FileText,      label: 'Reports',        path: '/report' },
 ]
 
 export default function ProjectSidebar({ projectId }: Props) {
@@ -35,7 +35,8 @@ export default function ProjectSidebar({ projectId }: Props) {
         const to = `/project/${projectId}${path}`
         const isActive =
           path === ''
-            ? location.pathname === to
+            ? location.pathname === `/project/${projectId}` ||
+              location.pathname === `/project/${projectId}/model`
             : location.pathname.startsWith(to)
 
         return (
